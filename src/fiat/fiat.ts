@@ -1,5 +1,22 @@
 const numSatsInBtc = 100_000_000;
 
+export const getFiatCurrencies = async (): Promise<string[]> => {
+  const url = "https://getalby.com/api/rates";
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch currencies: ${response.status} ${response.statusText}`,
+    );
+  }
+
+  const data = await response.json();
+
+  // The API returns an object with currency codes as keys
+  // Extract and return the currency codes
+  return Object.keys(data);
+};
+
 export const getFiatBtcRate = async (currency: string): Promise<number> => {
   const url =
     "https://getalby.com/api/rates/" + currency.toLowerCase() + ".json";

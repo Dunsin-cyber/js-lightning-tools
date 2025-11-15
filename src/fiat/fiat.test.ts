@@ -4,6 +4,7 @@ import {
   getFiatValue,
   getSatoshiValue,
   getFormattedFiatValue,
+  getFiatCurrencies,
 } from "./fiat";
 
 const mockedRateResponse = {
@@ -24,8 +25,51 @@ const mockedRateResponse = {
 const satsInBtc = 100_000_000;
 const rate = mockedRateResponse.rate_float;
 
+const mockedCurrenciesResponse = {
+  USD: {
+    code: "USD",
+    symbol: "$",
+    rate: "100000.00",
+    rate_float: 100000,
+    rate_cents: 10000000,
+  },
+  EUR: {
+    code: "EUR",
+    symbol: "€",
+    rate: "95000.00",
+    rate_float: 95000,
+    rate_cents: 9500000,
+  },
+  GBP: {
+    code: "GBP",
+    symbol: "£",
+    rate: "85000.00",
+    rate_float: 85000,
+    rate_cents: 8500000,
+  },
+};
+
 beforeEach(() => {
   fetchMock.resetMocks();
+});
+
+describe("getFiatCurrencies", () => {
+  it("returns list of available currencies", async () => {
+    fetchMock.mockResponseOnce(JSON.stringify(mockedCurrenciesResponse));
+    const result = await getFiatCurrencies();
+    expect(result).toEqual(["USD", "EUR", "GBP"]);
+  });
+
+  it("throws on non-ok response", async () => {
+    fetchMock.mockResponseOnce(
+      JSON.stringify({ status: 500, error: "Internal Server Error" }),
+      { status: 500 },
+    );
+
+    await expect(getFiatCurrencies()).rejects.toThrow(
+      "Failed to fetch currencies: 500 Internal Server Error",
+    );
+  });
 });
 
 describe("getFiatBtcRate", () => {
